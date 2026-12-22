@@ -111,6 +111,9 @@ test('разные отели, роли и языки в одном аккаун
   await expect(page.getByText('ещё 2 места работы')).toBeVisible()
 
   await page.getByRole('link', { name: /Отель Один/ }).click()
+  await page.getByRole('link', { name: 'Назад' }).click()
+  await expect(page.getByText('Студия 12')).toBeVisible()
+  await page.getByRole('link', { name: /Отель Один/ }).click()
   await page.getByText('Отель Два').click()
   await page.getByRole('button', { name: 'Перейти к уборкам' }).click()
   await expect(page.getByText('Номер 301')).toBeVisible()

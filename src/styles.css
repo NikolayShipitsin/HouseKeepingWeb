@@ -176,20 +176,7 @@ input[aria-invalid='true'] { border-color: var(--red) !important; }
 
 /* Место работы */
 .big-phone { font-size: clamp(22px, 7.4vw, 30px); font-weight: 700; user-select: all; }
-.sheet-backdrop { min-height: 100dvh; background: var(--muted); display: flex; align-items: flex-end; justify-content: center; }
-.sheet {
-  width: 100%;
-  max-width: 520px;
-  background: #fff;
-  border-radius: 24px 24px 0 0;
-  padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.sheet h1 { font-size: 22px; }
-.sheet .languages { align-self: center; }
-.hint { background: var(--bg); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+.hint { background: #fff; border-radius: 14px; padding: 12px 14px; font-size: 14px; }
 .place {
   min-height: 60px;
   padding: 10px 12px;

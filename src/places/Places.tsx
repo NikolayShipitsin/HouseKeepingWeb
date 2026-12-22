@@ -6,7 +6,7 @@ import { useI18n } from '../i18n/i18n.tsx'
 import { logout, placeKey, switchPlace, useActiveSession, useMe, useWorkplaces } from '../session/account.ts'
 import { formatPhone } from '../session/phone.ts'
 import { lastPlace } from '../session/session.ts'
-import { Alert, Button, errorText, Icon, initials, LanguageSwitch, LoadError, Loading } from '../ui/ui.tsx'
+import { Alert, BackLink, Button, errorText, Icon, initials, LanguageSwitch, LoadError, Loading } from '../ui/ui.tsx'
 
 /** Место работы: ожидание привязки, если отелей нет, иначе выбор отеля и роли */
 export function Places() {
@@ -74,8 +74,12 @@ function Chooser({ places }: { places: Workplace[] }) {
   const go = () => (placeKey(selected) === currentKey ? navigate('/') : mutation.mutate(selected))
 
   return (
-    <div className="sheet-backdrop">
-      <main className="sheet">
+    <div className="screen">
+      <header className="row between">
+        {chosen ? <BackLink to="/" /> : <span />}
+        <LanguageSwitch />
+      </header>
+      <main className="stack grow">
         <div className="stack tight">
           <h1>{t.placesTitle}</h1>
           <p className="muted">{t.placesSub}</p>
@@ -102,12 +106,9 @@ function Chooser({ places }: { places: Workplace[] }) {
         </div>
         <p className="hint">{isAdmin ? t.hintAdmin : t.hintMaid}</p>
         {mutation.isError && <Alert>{errorText(mutation.error, t)}</Alert>}
-        <Button onClick={go} busy={mutation.isPending}>{isAdmin ? t.goAdmin : t.goTasks}</Button>
-        <div className="row between">
-          <LanguageSwitch />
-          <button type="button" className="text-button" onClick={() => void logout()}>{t.logout}</button>
-        </div>
       </main>
+      <Button onClick={go} busy={mutation.isPending}>{isAdmin ? t.goAdmin : t.goTasks}</Button>
+      <button type="button" className="text-button" onClick={() => void logout()}>{t.logout}</button>
     </div>
   )
 }
