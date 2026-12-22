@@ -5,8 +5,12 @@ import type { Checklist, ChecklistDetails, RoomType } from './api.ts'
 import { Dialog, Failure, Loaded, PickMenu, roomTypeName, RowButton, useUnsaved } from './parts.tsx'
 import { useAdminMutation, useChecklists, useTemplate } from './queries.ts'
 import { move } from './rooms.ts'
+import { SkipReasons } from './SkipReasons.tsx'
 import { clean, groupOrder, isSame, isValid, saveTemplate, toTemplate, type DraftItem } from './template.ts'
 import { useText } from './text/text.ts'
+
+/** Адрес /admin/checklists/reasons: у чек-листов на этом месте стоит UUID, поэтому совпасть они не могут */
+const REASONS = 'reasons'
 
 export function Checklists() {
   const { a } = useText()
@@ -25,12 +29,13 @@ export function Checklists() {
       <Loaded query={checklists}>
         {(all) => {
           const first = all.find((list) => list.is_active) ?? all[0]
-          if (!first) return <p className="card">{a.pickChecklist}</p>
-          if (!checklistId) return <Navigate to={`/admin/checklists/${first.id}`} replace />
+          if (!checklistId && first) return <Navigate to={`/admin/checklists/${first.id}`} replace />
           return (
             <div className="with-nav">
               <Templates all={all} />
-              <Template key={checklistId} id={checklistId} />
+              {checklistId === REASONS && <SkipReasons />}
+              {checklistId && checklistId !== REASONS && <Template key={checklistId} id={checklistId} />}
+              {!checklistId && <p className="card">{a.pickChecklist}</p>}
             </div>
           )
         }}
@@ -54,6 +59,11 @@ function Templates({ all }: { all: Checklist[] }) {
       {all.filter((list) => list.is_active).map(link)}
       {archived.length > 0 && <h2 className="section">{a.archive}</h2>}
       {archived.map(link)}
+      <hr />
+      <NavLink to={`/admin/checklists/${REASONS}`}>
+        <b>{a.reasons}</b>
+        <span className="muted">{a.reasonsNav}</span>
+      </NavLink>
     </nav>
   )
 }

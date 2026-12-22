@@ -183,3 +183,32 @@ test('правка уборки, увольнение и несохранённ�
   await expect(page.getByText('1 активных · 1 в архиве')).toBeVisible()
   await expect(page.getByRole('row', { name: /Студия 13/ })).toBeHidden()
 })
+
+test('причины пропуска', async ({ page, world }) => {
+  const token = await world.hotel('Отель Один')
+  const active = async () => (await call<{ text: string }[]>('GET', '/skip-reasons/', token)).map(({ text }) => text)
+  await login(page, world.people[0]!)
+  await page.getByRole('link', { name: 'Чек-листы' }).first().click()
+  await page.getByRole('link', { name: /Причины пропуска/ }).click()
+  const reasons = page.getByLabel('Причина', { exact: true })
+  await expect(reasons).toHaveCount(5)
+
+  await page.getByLabel('Новая причина').fill('сломано')
+  await expect(page.getByText('Такая причина уже есть')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Добавить', exact: true })).toBeDisabled()
+  await page.getByLabel('Новая причина').fill('Нет воды')
+  await page.keyboard.press('Enter')
+  await expect(reasons).toHaveCount(6)
+  await page.getByRole('button', { name: 'Поднять выше: Нет воды' }).click()
+  await expect(reasons.nth(4)).toHaveValue('Нет воды')
+  await reasons.nth(0).fill('Кончились расходники')
+  await page.keyboard.press('Enter')
+  await expect.poll(active).toContain('Кончились расходники')
+  await page.getByRole('button', { name: 'Убрать в архив: Сломано' }).click()
+  await expect(reasons).toHaveCount(5)
+  await expect.poll(active).toEqual(
+    ['Кончились расходники', 'Гость ещё в номере', 'Не хватило времени', 'Нет воды', 'Не требуется'],
+  )
+  await page.getByRole('button', { name: 'Вернуть: Сломано' }).click()
+  await expect(reasons).toHaveCount(6)
+})

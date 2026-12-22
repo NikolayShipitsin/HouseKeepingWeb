@@ -215,6 +215,8 @@
 .templates a.active b { color: var(--blue-dark); }
 .templates b { font-size: 15px; font-weight: 600; }
 .templates .muted { font-size: 13px; }
+.templates hr { width: calc(100% - 24px); margin: 6px 12px; border: 0; border-top: 1px solid var(--line); }
+.line .alert { padding: 4px 10px; border-radius: 8px; font-size: 13px; white-space: nowrap; }
 .templates .section { padding: 12px 12px 4px; }
 .title-input { flex: 1 1 240px; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 10px; background: #fff; font-size: 18px; font-weight: 600; }
 .desk section > .text-button { align-self: flex-start; min-height: 40px; }

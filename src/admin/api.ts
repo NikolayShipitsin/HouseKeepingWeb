@@ -121,6 +121,12 @@ export interface StaffLookup {
   roles_here: Role[]
 }
 
+export interface SkipReason {
+  id: string
+  text: string
+  is_active: boolean
+}
+
 export function adminApi(token: string) {
   const get = <T>(path: string) => request<T>('GET', path, { token })
   const send = <T>(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown) =>
@@ -160,6 +166,12 @@ export function adminApi(token: string) {
       send<unknown>('PATCH', `/checklists/${id}/items/${itemId}`, patch),
     deleteItem: (id: string, itemId: string) => send<unknown>('DELETE', `/checklists/${id}/items/${itemId}`),
     orderItems: (id: string, ids: string[]) => send<unknown>('PUT', `/checklists/${id}/items/order`, ids),
+
+    reasons: () => get<SkipReason[]>('/skip-reasons/?show_archived=true'),
+    createReason: (text: string) => send<SkipReason>('POST', '/skip-reasons/', { text }),
+    updateReason: (id: string, patch: { text?: string; is_active?: boolean }) =>
+      send<unknown>('PATCH', `/skip-reasons/${id}`, patch),
+    orderReasons: (ids: string[]) => send<unknown>('PUT', '/skip-reasons/order', ids),
 
     staff: () => get<StaffMember[]>('/users/admin/staff'),
     findStaff: (phone: string) => send<StaffLookup>('POST', '/users/admin/staff/check', { phone }),

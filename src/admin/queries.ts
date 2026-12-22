@@ -54,4 +54,5 @@ export const useUnit = (id: string) => useAdminQuery(['unit', id], (api) => api.
 export const useChecklists = () => useAdminQuery(['checklists'], (api) => api.checklists())
 export const useTemplate = (id: string | null) =>
   useAdminQuery(['checklist', id ?? ''], (api) => api.checklist(id!), { enabled: !!id })
+export const useSkipReasons = () => useAdminQuery(['skip-reasons'], (api) => api.reasons())
 export const useStaff = () => useAdminQuery(['staff'], (api) => api.staff())

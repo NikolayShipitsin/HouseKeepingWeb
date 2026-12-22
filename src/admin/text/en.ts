@@ -157,6 +157,16 @@ export const en: AdminText = {
   addRoomType: 'Add room type',
   errorItems: 'Some items are empty: fill them in or delete them',
 
+  reasons: 'Skip reasons',
+  reasonsNav: 'when an item is not done',
+  reasonsSub: 'When an item is not done, the housekeeper picks one of these reasons. The list is shared by all checklists of the hotel, changes are saved right away.',
+  reasonText: 'Reason',
+  newReason: 'New reason',
+  reasonTaken: 'This reason already exists',
+  archiveReason: (text) => `Archive: ${text}`,
+  lastReason: 'At least one reason must remain',
+  restore: 'Restore',
+
   staffTitle: (hotel) => `Staff of ${hotel}`,
   staffSub: 'Employees sign up in the app themselves. Here you find them by phone and add them to the selected hotel.',
   addStaff: (hotel) => `Add an employee to ${hotel}`,
