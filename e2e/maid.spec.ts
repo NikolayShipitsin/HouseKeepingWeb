@@ -67,13 +67,17 @@ test('уборка от начала до сдачи, с обрывом связ
 
   await expect(page.getByText('3 из 4')).toBeVisible()
   await page.getByRole('button', { name: 'Сдать номер' }).click()
-  await expect(page.getByText('Укажите причину')).toBeVisible()
-  await page.getByLabel('Почему не сделано?').fill('Закончилось на складе')
+  const reason = page.getByLabel('Почему не сделано?')
+  await expect(reason).toHaveAttribute('aria-invalid', 'true')
+  await reason.selectOption('Нет расходников')
+  await expect(reason).toHaveAttribute('aria-invalid', 'false')
+  // Выбор сохраняется сразу, до сдачи номера
+  const savedReason = async () =>
+    (await sql('SELECT skip_reason FROM task_results WHERE task_id = $1 AND NOT is_done', [taskId]))[0]!.skip_reason
+  await expect.poll(savedReason).toBe('Нет расходников')
   await page.getByRole('button', { name: 'Сдать номер' }).click()
   await expect(page.getByRole('heading', { name: 'Номер сдан' })).toBeVisible()
   await expect(page.getByText(/Следующая уборка: Номер 301/)).toBeVisible()
-  const [skipped] = await sql('SELECT skip_reason FROM task_results WHERE task_id = $1 AND NOT is_done', [taskId])
-  expect(skipped).toEqual({ skip_reason: 'Закончилось на складе' })
 
   await page.getByRole('link', { name: 'Все уборки' }).click()
   await expect(page.getByText('Ждёт проверки')).toBeVisible()
@@ -92,7 +96,8 @@ test('уборка от начала до сдачи, с обрывом связ
   await page.getByRole('checkbox', { name: /Помыть ванну.*Переделать/ }).click()
   await page.getByRole('link', { name: 'Завершить уборку' }).click()
   // Причина с прошлого раза сохранилась
-  await expect(page.getByLabel('Почему не сделано?')).toHaveValue('Закончилось на складе')
+  await expect(reason).toHaveValue('Нет расходников')
+  await reason.selectOption('Не требуется')
   await page.getByRole('button', { name: 'Сдать номер' }).click()
   await expect(page.getByRole('heading', { name: 'Номер сдан' })).toBeVisible()
 })

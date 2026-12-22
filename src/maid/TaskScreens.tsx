@@ -11,6 +11,8 @@ import { useActiveSession } from '../session/account.ts'
 import { Alert, BackLink, Button, ButtonLink, errorText, Icon, LoadError, Loading, Message } from '../ui/ui.tsx'
 import { outbox } from './outbox.ts'
 import { keys, refreshTask, setTaskStatus, useChecklist, useTask, useTasks } from './queries.ts'
+import { SkippedItem } from './SkippedItem.tsx'
+import { useSkipReasons } from './skipReasons.ts'
 import { Progress } from './TaskList.tsx'
 
 const roomName = (group: ChecklistGroup, t: Messages) =>
@@ -262,24 +264,18 @@ function Finish({ task, groups }: { task: TaskCard; groups: ChecklistGroup[] }) 
   const { t } = useI18n()
   const { token } = useActiveSession()
   const id = task.task_id
-  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const reasons = useSkipReasons()
   const [checked, setChecked] = useState(false)
 
   const items = groups.flatMap((group) => group.items.map((item) => ({ ...item, room: roomName(group, t) })))
   const skipped = items.filter((item) => !item.is_done)
   const noPhoto = items.filter((item) => item.is_done && item.require_photo && !item.photo_url)
-  const reasonOf = (item: ChecklistItem) => drafts[item.result_id!] ?? item.skip_reason ?? ''
 
   const complete = useMutation({
     mutationFn: async () => {
       // Вместе со сдачей уходит всё, что не успело отправиться раньше
-      const results = new Map(outbox.forTask(id).map((patch) => [patch.result_id, patch]))
-      for (const item of skipped) {
-        const result_id = item.result_id!
-        results.set(result_id, { ...results.get(result_id), result_id, skip_reason: reasonOf(item).trim() })
-      }
       try {
-        await api.complete(token, id, [...results.values()])
+        await api.complete(token, id, outbox.forTask(id))
       } catch (error) {
         // Ответ на прошлую попытку мог потеряться, а номер уже сдан
         if (!isStatus(error, 409) || (await api.task(token, id)).status !== 'COMPLETED') throw error
@@ -298,7 +294,9 @@ function Finish({ task, groups }: { task: TaskCard; groups: ChecklistGroup[] }) 
 
   const submit = () => {
     setChecked(true)
-    if (skipped.every((item) => reasonOf(item).trim())) complete.mutate()
+    if (skipped.every((item) => item.skip_reason)) complete.mutate()
+    // Список может быть длинным: показываем первый пункт без причины
+    else setTimeout(() => document.querySelector('[data-missing]')?.scrollIntoView({ block: 'center' }))
   }
 
   return (
@@ -320,12 +318,9 @@ function Finish({ task, groups }: { task: TaskCard; groups: ChecklistGroup[] }) 
         )}
         {skipped.map((item) => (
           <SkippedItem
-            key={item.result_id} title={`${t.notDone}: ${item.room} · ${item.text}`} value={reasonOf(item)}
-            missing={checked && !reasonOf(item).trim()}
-            onChange={(value) => setDrafts({ ...drafts, [item.result_id!]: value })}
-            onSave={(value) => {
-              if (value !== (item.skip_reason ?? '')) outbox.put(id, item.result_id!, { skip_reason: value || null })
-            }}
+            key={item.result_id} title={`${t.notDone}: ${item.room} · ${item.text}`}
+            value={item.skip_reason ?? ''} reasons={reasons} missing={checked && !item.skip_reason}
+            onPick={(skip_reason) => outbox.put(id, item.result_id!, { skip_reason })}
           />
         ))}
         {skipped.length > 0 && (
@@ -336,31 +331,6 @@ function Finish({ task, groups }: { task: TaskCard; groups: ChecklistGroup[] }) 
         {complete.isError && <Alert>{errorText(complete.error, t)}</Alert>}
         <Button onClick={submit} busy={complete.isPending} disabled={noPhoto.length > 0}>{t.submit}</Button>
       </footer>
-    </div>
-  )
-}
-
-function SkippedItem({
-  title, value, missing, onChange, onSave,
-}: {
-  title: string
-  value: string
-  missing: boolean
-  onChange: (value: string) => void
-  onSave: (value: string) => void
-}) {
-  const { t } = useI18n()
-  return (
-    <div className="skipped">
-      <b>{title}</b>
-      <label>
-        {t.whyNot}
-        <input
-          value={value} maxLength={2000} aria-invalid={missing}
-          onChange={(event) => onChange(event.target.value)} onBlur={() => onSave(value.trim())}
-        />
-      </label>
-      {missing && <span className="field-error">{t.errorReason}</span>}
     </div>
   )
 }

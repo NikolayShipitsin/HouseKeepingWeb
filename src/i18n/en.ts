@@ -100,7 +100,7 @@ export const en: Messages = {
   itemsDone: 'Items done',
   notDone: 'Not done',
   whyNot: 'Why wasn’t it done?',
-  errorReason: 'Enter a reason',
+  chooseReason: 'Choose a reason',
   goBackAndFinish: 'Go back and finish',
   photoBlocked: 'These items need a photo, and the app can’t add one yet. Please tell the admin.',
   submit: 'Hand over',
