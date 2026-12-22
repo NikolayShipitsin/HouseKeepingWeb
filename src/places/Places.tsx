@@ -20,14 +20,21 @@ export function Places() {
   return <Chooser places={places.data} />
 }
 
-function useSwitch() {
+export function usePlaceSwitch(onDone?: () => void) {
   const navigate = useNavigate()
-  return useMutation({ mutationFn: switchPlace, onSuccess: () => navigate('/') })
+  return useMutation({
+    mutationFn: switchPlace,
+    onSuccess: (_, place) => {
+      onDone?.()
+      // Сразу на экран роли: лишний переход через «/» мешает загрузке админки, и экран остаётся пустым
+      navigate(place.role === 'ADMIN' ? '/admin' : '/')
+    },
+  })
 }
 
 /** Отель один, спрашивать не о чем */
 function AutoSwitch({ place }: { place: Workplace }) {
-  const { mutate, isError, error } = useSwitch()
+  const { mutate, isError, error } = usePlaceSwitch()
   const key = placeKey(place)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => mutate(place), [key, mutate])
@@ -64,7 +71,7 @@ function Chooser({ places }: { places: Workplace[] }) {
   const { t } = useI18n()
   const navigate = useNavigate()
   const { chosen, companyId, role } = useActiveSession()
-  const mutation = useSwitch()
+  const mutation = usePlaceSwitch()
 
   const currentKey = chosen ? `${companyId}:${role}` : null
   const [picked, setPicked] = useState(currentKey ?? lastPlace.get())

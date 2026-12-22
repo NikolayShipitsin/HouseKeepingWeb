@@ -198,6 +198,35 @@ label.place { min-height: 72px; border-width: 2px; cursor: pointer; }
 .role { font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 99px; background: var(--blue-soft); color: var(--blue-dark); }
 .admin .avatar, .admin .role { background: #f3e8ff; color: #6b21a8; }
 
+.place-menu { position: relative; }
+.place-menu.open { z-index: 2; }
+.place-menu button.place { position: relative; width: 100%; text-align: left; }
+.place-menu > .place > svg { flex-shrink: 0; transition: transform 0.15s; }
+.place-menu.open > .place > svg { transform: rotate(180deg); }
+.place-menu-backdrop { position: fixed; inset: 0; background: #11182766; }
+.place-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  padding: 8px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px #11182733;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.place-list .place { border-color: transparent; }
+.place-list .place[aria-current] { background: #eff6ff; }
+.place-list .role { align-self: flex-start; }
+.place-mark { width: 20px; flex-shrink: 0; color: var(--blue); display: flex; justify-content: center; }
+.place-mark .spinner { width: 18px; height: 18px; }
+.place-list-footer { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
+.place-list-footer .languages { align-self: center; }
+
 /* Уборки */
 .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
 .task { color: inherit; text-decoration: none; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }

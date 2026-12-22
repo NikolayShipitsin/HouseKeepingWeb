@@ -2,8 +2,8 @@ import { Link } from 'react-router'
 import { isStatus } from '../api/client.ts'
 import type { TaskSummary } from '../api/types.ts'
 import { formatDue, useI18n } from '../i18n/i18n.tsx'
-import { placeKey, useActiveSession, useWorkplaces } from '../session/account.ts'
-import { ButtonLink, Icon, initials, LoadError, Loading, Message } from '../ui/ui.tsx'
+import { PlaceMenu } from '../places/PlaceMenu.tsx'
+import { ButtonLink, Icon, LoadError, Loading, Message } from '../ui/ui.tsx'
 import { useTasks } from './queries.ts'
 
 export function TaskList() {
@@ -25,7 +25,7 @@ export function TaskList() {
 
   return (
     <div className="screen">
-      <PlaceHeader />
+      <PlaceMenu />
       <div className="row between wrap">
         <h1>{t.tasksTitle}</h1>
         {tasks.data.length > 0 && <span className="muted">{t.tasksDone(done.length, tasks.data.length)}</span>}
@@ -56,24 +56,6 @@ export function TaskList() {
         {tasks.isError ? t.errorOffline : t.updatedAt(formatDue(new Date(tasks.dataUpdatedAt).toISOString(), t))}
       </button>
     </div>
-  )
-}
-
-function PlaceHeader() {
-  const { t } = useI18n()
-  const { companyId, role } = useActiveSession()
-  const { data: places = [] } = useWorkplaces()
-  const current = places.find((place) => placeKey(place) === `${companyId}:${role}`)
-  const others = places.length - (current ? 1 : 0)
-  return (
-    <Link to="/places" className="place">
-      <span className="avatar" aria-hidden="true">{initials(current?.company_name ?? '')}</span>
-      <span className="grow">
-        <b>{current?.company_name ?? ' '}</b>
-        <small>{t.roleMaid}{others > 0 && ` · ${t.morePlaces(others)}`}</small>
-      </span>
-      <Icon name="down" size={18} />
-    </Link>
   )
 }
 
