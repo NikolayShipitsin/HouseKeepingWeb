@@ -10,6 +10,7 @@ const token = (companyId: string, exp = 4_000_000_000) =>
 
 const item: ChecklistItem = {
   result_id: 'r1', text: 'Помыть пол', require_photo: false, is_done: false, photo_url: null, skip_reason: null,
+  skip_reason_id: null,
   needs_rework: false,
 }
 
@@ -38,7 +39,7 @@ test('без связи отметка остаётся и уходит со с�
   send.mockRejectedValueOnce(new ApiError(0))
   outbox.put('t1', 'r1', { is_done: true })
   await outbox.flush()
-  expect(outbox.forTask('t1')).toEqual([{ result_id: 'r1', is_done: true, skip_reason: null }])
+  expect(outbox.forTask('t1')).toEqual([{ result_id: 'r1', is_done: true, skip_reason_id: null }])
   expect(localStorage.getItem('hk.outbox')).toContain('r1')
 
   send.mockResolvedValue({ ...item, is_done: true })
@@ -95,4 +96,10 @@ test('applyPending накладывает отметки на чек-лист', 
   const groups = [{ room_name: null, room_type: null, items: [item, { ...item, result_id: 'r2' }] }]
   const [group] = applyPending(groups, [{ result_id: 'r2', is_done: true }])
   expect(group!.items.map((entry) => entry.is_done)).toEqual([false, true])
+})
+
+test('новая причина не показывается с текстом прежней', () => {
+  const old = { ...item, skip_reason_id: 'old', skip_reason: 'Сломано' }
+  const [group] = applyPending([{ room_name: null, room_type: null, items: [old] }], [{ result_id: 'r1', skip_reason_id: 'new' }])
+  expect(group!.items[0]).toMatchObject({ skip_reason_id: 'new', skip_reason: null })
 })

@@ -12,6 +12,7 @@ const scope = (current: Session | null) => [current?.userId, current?.companyId]
 export const keys = {
   tasks: () => [...scope(session.get()), 'tasks'],
   task: (id: string) => [...scope(session.get()), 'task', id],
+  skipReasons: () => [...scope(session.get()), 'skip-reasons'],
   checklist: (id: string) => [...scope(session.get()), 'checklist', id],
 }
 
@@ -23,6 +24,12 @@ export function useTasks() {
 export function useTask(id: string) {
   const { token } = useActiveSession()
   return useQuery({ queryKey: keys.task(id), queryFn: () => api.task(token, id) })
+}
+
+/** Причины задаёт админ отеля. Чек-лист запрашивает их заранее, чтобы при сдаче они были и без связи */
+export function useSkipReasons() {
+  const { token } = useActiveSession()
+  return useQuery({ queryKey: keys.skipReasons(), queryFn: () => api.skipReasons(token), gcTime: Infinity })
 }
 
 export function useChecklist(id: string) {

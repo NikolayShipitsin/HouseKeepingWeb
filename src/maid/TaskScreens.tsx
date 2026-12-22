@@ -10,9 +10,8 @@ import type { Messages } from '../i18n/ru.ts'
 import { useActiveSession } from '../session/account.ts'
 import { Alert, BackLink, Button, ButtonLink, errorText, Icon, LoadError, Loading, Message } from '../ui/ui.tsx'
 import { outbox } from './outbox.ts'
-import { keys, refreshTask, setTaskStatus, useChecklist, useTask, useTasks } from './queries.ts'
+import { keys, refreshTask, setTaskStatus, useChecklist, useSkipReasons, useTask, useTasks } from './queries.ts'
 import { SkippedItem } from './SkippedItem.tsx'
-import { useSkipReasons } from './skipReasons.ts'
 import { Progress } from './TaskList.tsx'
 
 const roomName = (group: ChecklistGroup, t: Messages) =>
@@ -168,6 +167,7 @@ export const ChecklistScreen = () => (
 function Checklist({ task, groups, offline }: { task: TaskCard; groups: ChecklistGroup[]; offline: boolean }) {
   const { t } = useI18n()
   const [params, setParams] = useSearchParams()
+  useSkipReasons()
   const isFull = (group: ChecklistGroup) => countDone(group.items) === group.items.length
   // Считаем один раз: иначе после последней галочки комната переключалась бы сама
   const [first] = useState(() => Math.max(0, groups.findIndex((group) => !isFull(group))))
@@ -260,6 +260,8 @@ export const FinishScreen = () => (
   </WithTask>
 )
 
+const hasReason = (item: ChecklistItem) => !!(item.skip_reason_id || item.skip_reason)
+
 function Finish({ task, groups }: { task: TaskCard; groups: ChecklistGroup[] }) {
   const { t } = useI18n()
   const { token } = useActiveSession()
@@ -294,7 +296,7 @@ function Finish({ task, groups }: { task: TaskCard; groups: ChecklistGroup[] }) 
 
   const submit = () => {
     setChecked(true)
-    if (skipped.every((item) => item.skip_reason)) complete.mutate()
+    if (skipped.every(hasReason)) complete.mutate()
     // Список может быть длинным: показываем первый пункт без причины
     else setTimeout(() => document.querySelector('[data-missing]')?.scrollIntoView({ block: 'center' }))
   }
@@ -316,11 +318,17 @@ function Finish({ task, groups }: { task: TaskCard; groups: ChecklistGroup[] }) 
             <ul>{noPhoto.map((item) => <li key={item.result_id}>{item.room} · {item.text}</li>)}</ul>
           </Alert>
         )}
+        {skipped.length > 0 && !reasons.data && reasons.isError && (
+          <Alert>
+            {errorText(reasons.error, t)}
+            <button type="button" className="text-button" onClick={() => void reasons.refetch()}>{t.retry}</button>
+          </Alert>
+        )}
         {skipped.map((item) => (
           <SkippedItem
             key={item.result_id} title={`${t.notDone}: ${item.room} · ${item.text}`}
-            value={item.skip_reason ?? ''} reasons={reasons} missing={checked && !item.skip_reason}
-            onPick={(skip_reason) => outbox.put(id, item.result_id!, { skip_reason })}
+            item={item} reasons={reasons.data ?? []} missing={checked && !hasReason(item)}
+            onPick={(skip_reason_id) => outbox.put(id, item.result_id!, { skip_reason_id })}
           />
         ))}
         {skipped.length > 0 && (

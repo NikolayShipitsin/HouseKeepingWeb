@@ -41,7 +41,9 @@ export interface ChecklistItem {
   require_photo: boolean
   is_done: boolean
   photo_url: string | null
+  /** Текст причины, каким он был при выборе */
   skip_reason: string | null
+  skip_reason_id: string | null
   /** Админ вернул этот пункт при последней проверке */
   needs_rework: boolean
 }
@@ -54,5 +56,10 @@ export interface ChecklistGroup {
 
 export interface ResultPatch {
   is_done?: boolean
-  skip_reason?: string | null
+  skip_reason_id?: string | null
+}
+
+export interface SkipReason {
+  id: string
+  text: string
 }

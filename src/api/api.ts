@@ -1,5 +1,5 @@
 import { request } from './client.ts'
-import type { ChecklistGroup, ChecklistItem, Me, ResultPatch, Role, TaskCard, TaskSummary, Workplace } from './types.ts'
+import type { ChecklistGroup, ChecklistItem, Me, ResultPatch, Role, SkipReason, TaskCard, TaskSummary, Workplace } from './types.ts'
 
 interface TokenResponse {
   access_token: string
@@ -27,6 +27,7 @@ export const api = {
   task: (token: string, taskId: string) => request<TaskCard>('GET', `/tasks/mobile/${taskId}`, { token }),
   checklist: (token: string, taskId: string) =>
     request<ChecklistGroup[]>('GET', `/tasks/mobile/${taskId}/checklist`, { token }),
+  skipReasons: (token: string) => request<SkipReason[]>('GET', '/skip-reasons/mobile', { token }),
   start: (token: string, taskId: string) => request<unknown>('POST', `/tasks/mobile/${taskId}/start`, { token }),
   updateResult: (token: string, taskId: string, resultId: string, patch: ResultPatch) =>
     request<ChecklistItem>('PATCH', `/tasks/mobile/${taskId}/results/${resultId}`, { token, body: patch }),

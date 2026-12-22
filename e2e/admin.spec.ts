@@ -77,11 +77,13 @@ test('с пустого отеля до принятой уборки', async ({
   // Горничная убирает через API
   const { access_token } = await call<{ access_token: string }>('POST', '/auth/maid/login', undefined, maid)
   const [mine] = await call<{ task_id: string }[]>('GET', '/tasks/mobile/my', access_token)
+  const reasons = await call<{ id: string; text: string }[]>('GET', '/skip-reasons/mobile', access_token)
+  const skip_reason_id = reasons.find(({ text }) => text === 'Сломано')!.id
   const finish = async () => {
     await call('POST', `/tasks/mobile/${mine!.task_id}/start`, access_token)
     const groups = await call<{ items: { result_id: string }[] }[]>('GET', `/tasks/mobile/${mine!.task_id}/checklist`, access_token)
     const results = groups.flatMap((group) => group.items)
-      .map(({ result_id }, i) => (i ? { result_id, is_done: true } : { result_id, is_done: false, skip_reason: 'Нет тряпки' }))
+      .map(({ result_id }, i) => (i ? { result_id, is_done: true } : { result_id, is_done: false, skip_reason_id }))
     expect(results).toHaveLength(4)
     await call('POST', `/tasks/mobile/${mine!.task_id}/complete`, access_token, { results })
   }
@@ -89,7 +91,7 @@ test('с пустого отеля до принятой уборки', async ({
   await page.reload()
   await waiting.getByRole('link', { name: /Студия 12/ }).click()
   await expect(page.getByText('3 из 4 пунктов')).toBeVisible()
-  await expect(page.getByText('Причина: Нет тряпки')).toBeVisible()
+  await expect(page.getByText('Причина: Сломано')).toBeVisible()
   await page.getByRole('button', { name: 'Вернуть на доработку' }).click()
   await expect(page.getByText('Напишите, что нужно переделать')).toBeVisible()
   await page.getByLabel('Комментарий для горничной').fill('Пыль осталась')

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import type { ChecklistItem } from '../api/types.ts'
+import { useI18n } from '../i18n/i18n.tsx'
+import { localizeReason } from '../i18n/skipReasons.ts'
 import { Button, Icon } from '../ui/ui.tsx'
 import type { TaskReview } from './api.ts'
 import { toLocalInput } from './days.ts'
@@ -84,6 +86,7 @@ function summary(task: TaskReview, a: ReturnType<typeof useText>['a'], t: Return
 
 function Result({ item, redo, onToggle }: { item: ChecklistItem; redo: boolean | undefined; onToggle: () => void }) {
   const { a } = useText()
+  const { lang } = useI18n()
   const state = item.is_done ? 'done' : item.skip_reason ? 'skipped-item' : 'todo'
   return (
     <li className={state}>
@@ -92,7 +95,7 @@ function Result({ item, redo, onToggle }: { item: ChecklistItem; redo: boolean |
       </span>
       <span className="grow">
         {item.text}
-        {!item.is_done && item.skip_reason && <small>{a.reason(item.skip_reason)}</small>}
+        {!item.is_done && item.skip_reason && <small>{a.reason(localizeReason(item.skip_reason, lang))}</small>}
         {item.needs_rework && !item.is_done && <small className="red">{a.needsRework}</small>}
       </span>
       {redo !== undefined && (

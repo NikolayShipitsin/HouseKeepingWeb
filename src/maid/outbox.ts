@@ -123,7 +123,7 @@ export const outbox = {
     const id = `${current.userId}:${resultId}`
     const merged = { ...entries[id]?.patch, ...patch }
     // Сервер стирает причину у выполненного пункта, повторяем это здесь
-    if (merged.is_done) merged.skip_reason = null
+    if (merged.is_done) merged.skip_reason_id = null
     save({
       ...entries,
       [id]: { userId: current.userId, companyId: current.companyId, taskId, resultId, patch: merged },
@@ -166,7 +166,13 @@ export const outbox = {
 
 /** Чек-лист с сервера, поверх которого наложены ещё не отправленные отметки */
 export function applyPending(groups: ChecklistGroup[], pending: PendingResult[]) {
-  const byId = new Map(pending.map(({ result_id, ...patch }) => [result_id, patch]))
+  const byId = new Map(
+    pending.map(({ result_id, ...patch }) => [
+      result_id,
+      // Прежний текст относится к прежней причине
+      patch.skip_reason_id === undefined ? patch : { ...patch, skip_reason: null },
+    ]),
+  )
   return groups.map((group) => ({
     ...group,
     items: group.items.map((item) => ({ ...item, ...(item.result_id ? byId.get(item.result_id) : undefined) })),

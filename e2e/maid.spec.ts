@@ -36,6 +36,8 @@ test('уборка от начала до сдачи, с обрывом связ
   const maid = await world.person('Мия')
   const taskId = await world.cleaning(admin, maid, 'Студия 12', 2)
   await world.cleaning(admin, maid, 'Номер 301', 5)
+  const ownReasons = ['Нет расходников', 'Гость ещё в номере', 'Сломано', 'Не хватило времени', 'Не требуется', 'Ключ не подошёл']
+  await call('POST', '/skip-reasons/', admin, { text: 'Ключ не подошёл' })
   const saved = async () =>
     (await sql<{ n: number }>('SELECT count(*)::int AS n FROM task_results WHERE task_id = $1 AND is_done', [taskId]))[0]!.n
 
@@ -69,11 +71,13 @@ test('уборка от начала до сдачи, с обрывом связ
   await page.getByRole('button', { name: 'Сдать номер' }).click()
   const reason = page.getByLabel('Почему не сделано?')
   await expect(reason).toHaveAttribute('aria-invalid', 'true')
+  // Список задаёт админ этого отеля
+  await expect(reason.getByRole('option')).toHaveText(['Выберите причину', ...ownReasons])
   await reason.selectOption('Нет расходников')
   await expect(reason).toHaveAttribute('aria-invalid', 'false')
   // Выбор сохраняется сразу, до сдачи номера
   const savedReason = async () =>
-    (await sql('SELECT skip_reason FROM task_results WHERE task_id = $1 AND NOT is_done', [taskId]))[0]!.skip_reason
+    (await sql('SELECT skip_reason FROM task_results WHERE task_id = $1 AND NOT is_done AND skip_reason_id IS NOT NULL', [taskId]))[0]?.skip_reason
   await expect.poll(savedReason).toBe('Нет расходников')
   await page.getByRole('button', { name: 'Сдать номер' }).click()
   await expect(page.getByRole('heading', { name: 'Номер сдан' })).toBeVisible()
@@ -96,8 +100,8 @@ test('уборка от начала до сдачи, с обрывом связ
   await page.getByRole('checkbox', { name: /Помыть ванну.*Переделать/ }).click()
   await page.getByRole('link', { name: 'Завершить уборку' }).click()
   // Причина с прошлого раза сохранилась
-  await expect(reason).toHaveValue('Нет расходников')
-  await reason.selectOption('Не требуется')
+  await expect(reason.locator('option:checked')).toHaveText('Нет расходников')
+  await reason.selectOption('Ключ не подошёл')
   await page.getByRole('button', { name: 'Сдать номер' }).click()
   await expect(page.getByRole('heading', { name: 'Номер сдан' })).toBeVisible()
 })
