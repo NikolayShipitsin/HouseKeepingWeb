@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useI18n } from '../i18n/i18n.tsx'
 import { logout, placeKey, useActiveSession, useWorkplaces } from '../session/account.ts'
 import { Alert, errorText, Icon, initials, LanguageSwitch } from '../ui/ui.tsx'
 import { usePlaceSwitch } from './Places.tsx'
 
-/** Текущий отель сверху экрана. По нажатию под ним раскрывается список: другие отели и роли, язык, выход */
-export function PlaceMenu() {
+/** Текущий отель сверху экрана. По нажатию под ним раскрывается список: другие отели и роли, внизу язык и выход или footer */
+export function PlaceMenu({ footer }: { footer?: (close: () => void) => ReactNode }) {
   const { t } = useI18n()
   const { companyId, role } = useActiveSession()
   const { data: places = [] } = useWorkplaces()
@@ -65,8 +65,12 @@ export function PlaceMenu() {
           })}
           {change.isError && <Alert>{errorText(change.error, t)}</Alert>}
           <div className="row between place-list-footer">
-            <LanguageSwitch />
-            <button type="button" className="text-button" onClick={() => void logout()}>{t.logout}</button>
+            {footer ? footer(() => setOpen(false)) : (
+              <>
+                <LanguageSwitch />
+                <button type="button" className="text-button" onClick={() => void logout()}>{t.logout}</button>
+              </>
+            )}
           </div>
         </div>
       )}

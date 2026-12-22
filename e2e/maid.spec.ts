@@ -131,11 +131,11 @@ test('разные отели, роли и языки в одном аккаун
 
   await page.getByRole('button', { name: /Отель Два/ }).click()
   await list.getByRole('button', { name: /Отель Три.*Админ/ }).click()
-  await expect(page.getByRole('heading', { name: 'Админка ещё в разработке' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Сегодня' })).toBeVisible()
   await page.goto('/tasks/anything')
   await expect(page).toHaveURL(/\/admin$/)
 
-  await page.getByRole('link', { name: 'Выбрать другое место работы' }).click()
+  await page.goto('/places')
   await page.getByRole('button', { name: 'KA' }).click()
   await expect(page.getByRole('heading', { name: 'სად მუშაობთ დღეს?' })).toBeVisible()
   await page.getByRole('button', { name: 'EN' }).click()

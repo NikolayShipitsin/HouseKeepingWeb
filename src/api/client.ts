@@ -13,7 +13,7 @@ export class ApiError extends Error {
 const TIMEOUT_MS = 15_000
 
 export async function request<T>(
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
   path: string,
   options: { token?: string; body?: unknown } = {},
 ): Promise<T> {

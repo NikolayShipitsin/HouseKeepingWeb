@@ -51,8 +51,6 @@ export const ru = {
     const form = new Intl.PluralRules('ru').select(n)
     return `ещё ${n} ${form === 'one' ? 'место' : form === 'few' ? 'места' : 'мест'} работы`
   },
-  adminSoon: 'Админка ещё в разработке',
-  adminSoonText: 'Скоро здесь можно будет управлять апартаментами, чек-листами и персоналом.',
   otherPlace: 'Выбрать другое место работы',
   notInHotel: 'Вы больше не работаете в этом отеле',
 

@@ -50,8 +50,6 @@ export const en: Messages = {
   goTasks: 'Go to cleanings',
   goAdmin: 'Open admin panel',
   morePlaces: (n) => `${n} more ${n === 1 ? 'workplace' : 'workplaces'}`,
-  adminSoon: 'The admin panel is still being built',
-  adminSoonText: 'Soon you’ll be able to manage apartments, checklists and staff here.',
   otherPlace: 'Choose another workplace',
   notInHotel: 'You no longer work at this hotel',
 
