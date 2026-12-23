@@ -38,15 +38,9 @@ export const ru = {
   waitingAuto: 'Приложение само проверяет привязку раз в минуту.',
 
   placesTitle: 'Где вы сегодня работаете?',
-  placesSub: 'Один аккаунт, разные отели и роли',
-  roleMaid: 'Горничная',
-  roleAdmin: 'Админ',
-  placeMaid: 'Мои уборки',
-  placeAdmin: 'Управление апартаментами',
+  placesSub: 'Один аккаунт, разные отели',
   hintMaid: 'Вы увидите уборки только этого отеля. Переключиться можно в любой момент через меню.',
-  hintAdmin: 'Админка удобнее с компьютера.',
   goTasks: 'Перейти к уборкам',
-  goAdmin: 'Открыть админку',
   morePlaces: (n: number) => {
     const form = new Intl.PluralRules('ru').select(n)
     return `ещё ${n} ${form === 'one' ? 'место' : form === 'few' ? 'места' : 'мест'} работы`

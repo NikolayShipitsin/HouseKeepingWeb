@@ -81,7 +81,7 @@ let retryTimer: ReturnType<typeof setTimeout> | undefined
 async function run() {
   for (;;) {
     const current = session.get()
-    if (!current?.companyId || current.role !== 'MAID') return
+    if (!current?.companyId) return
     const next = Object.entries(entries).find(([, entry]) => belongsTo(entry, current))
     if (!next) return
     const [id, entry] = next

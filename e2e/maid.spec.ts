@@ -106,7 +106,7 @@ test('уборка от начала до сдачи, с обрывом связ
   await expect(page.getByRole('heading', { name: 'Номер сдан' })).toBeVisible()
 })
 
-test('разные отели, роли и языки в одном аккаунте', async ({ page, world }) => {
+test('разные отели и языки в одном аккаунте', async ({ page, world }) => {
   const [first, second, third] = [await world.hotel('Отель Один'), await world.hotel('Отель Два'), await world.hotel('Отель Три')]
   const maid = await world.person('Мия')
   await world.cleaning(first, maid, 'Студия 12', 2)
@@ -117,10 +117,10 @@ test('разные отели, роли и языки в одном аккаун
   await page.getByText('Отель Один').click()
   await page.getByRole('button', { name: 'Перейти к уборкам' }).click()
   await expect(page.getByText('Студия 12')).toBeVisible()
-  await expect(page.getByText('ещё 2 места работы')).toBeVisible()
+  await expect(page.getByText('ещё 1 место работы')).toBeVisible()
 
   // Список раскрывается поверх уборок, а не уводит на другой экран
-  const list = page.getByRole('group', { name: 'Один аккаунт, разные отели и роли' })
+  const list = page.getByRole('group', { name: 'Один аккаунт, разные отели' })
   await page.getByRole('button', { name: /Отель Один/ }).click()
   await expect(list.getByRole('button', { name: /Отель Один/ })).toHaveAttribute('aria-current', 'true')
   await expect(page).toHaveURL(/:4173\/$/)
@@ -133,11 +133,9 @@ test('разные отели, роли и языки в одном аккаун
   await expect(page.getByText('Студия 12')).toBeHidden()
   await expect(list).toBeHidden()
 
+  // Отель, где этот человек админ, открывается только в админке
   await page.getByRole('button', { name: /Отель Два/ }).click()
-  await list.getByRole('button', { name: /Отель Три.*Админ/ }).click()
-  await expect(page.getByRole('heading', { name: 'Сегодня' })).toBeVisible()
-  await page.goto('/tasks/anything')
-  await expect(page).toHaveURL(/\/admin$/)
+  await expect(list.getByRole('button', { name: /Отель/ })).toHaveCount(2)
 
   await page.goto('/places')
   await page.getByRole('button', { name: 'KA' }).click()

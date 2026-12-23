@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useI18n } from '../i18n/i18n.tsx'
-import { logout, placeKey, useActiveSession, useWorkplaces } from '../session/account.ts'
+import { logout, useActiveSession, useWorkplaces } from '../session/account.ts'
 import { Alert, errorText, Icon, initials, LanguageSwitch } from '../ui/ui.tsx'
 import { usePlaceSwitch } from './Places.tsx'
 
-/** Текущий отель сверху экрана. По нажатию под ним раскрывается список: другие отели и роли, внизу язык и выход или footer */
+/** Текущий отель сверху экрана. По нажатию под ним раскрывается список: другие отели, внизу язык и выход или footer */
 export function PlaceMenu({ footer }: { footer?: (close: () => void) => ReactNode }) {
   const { t } = useI18n()
-  const { companyId, role } = useActiveSession()
+  const { companyId } = useActiveSession()
   const { data: places = [] } = useWorkplaces()
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -24,10 +24,8 @@ export function PlaceMenu({ footer }: { footer?: (close: () => void) => ReactNod
     return () => removeEventListener('keydown', onKey)
   }, [open])
 
-  const currentKey = `${companyId}:${role}`
-  const current = places.find((place) => placeKey(place) === currentKey)
+  const current = places.find((place) => place.company_id === companyId)
   const others = places.length - (current ? 1 : 0)
-  const roleName = (value: string | null) => (value === 'ADMIN' ? t.roleAdmin : t.roleMaid)
 
   return (
     <div className={`place-menu ${open ? 'open' : ''}`}>
@@ -36,27 +34,23 @@ export function PlaceMenu({ footer }: { footer?: (close: () => void) => ReactNod
         <span className="avatar" aria-hidden="true">{initials(current?.company_name ?? '')}</span>
         <span className="grow">
           <b>{current?.company_name ?? ' '}</b>
-          <small>{roleName(role)}{others > 0 && ` · ${t.morePlaces(others)}`}</small>
+          {others > 0 && <small>{t.morePlaces(others)}</small>}
         </span>
         <Icon name="down" size={18} />
       </button>
       {open && (
         <div className="place-list" role="group" aria-label={t.placesSub}>
           {places.map((place) => {
-            const key = placeKey(place)
-            const isCurrent = key === currentKey
+            const isCurrent = place.company_id === companyId
             const busy = change.isPending && change.variables === place
             return (
               <button
-                key={key} type="button" className={`place ${place.role === 'ADMIN' ? 'admin' : ''}`}
+                key={place.company_id} type="button" className="place"
                 aria-current={isCurrent ? 'true' : undefined} disabled={change.isPending}
                 onClick={() => (isCurrent ? setOpen(false) : change.mutate(place))}
               >
                 <span className="avatar" aria-hidden="true">{initials(place.company_name)}</span>
-                <span className="grow">
-                  <b>{place.company_name}</b>
-                  <span className="role">{roleName(place.role)}</span>
-                </span>
+                <b className="grow">{place.company_name}</b>
                 <span className="place-mark">
                   {busy ? <span className="spinner dark" /> : isCurrent && <Icon name="check" size={18} width={3} />}
                 </span>

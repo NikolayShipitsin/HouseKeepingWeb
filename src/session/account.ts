@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../api/api.ts'
 import { queryClient } from '../api/queryClient.ts'
-import type { Workplace } from '../api/types.ts'
+import type { Company } from '../api/types.ts'
 import { outbox } from '../maid/outbox.ts'
 import { lastPlace, session, useSession, type Session } from './session.ts'
 
@@ -21,24 +21,22 @@ export function useWorkplaces() {
   const { token, userId } = useActiveSession()
   return useQuery({
     queryKey: [userId, 'workplaces'],
-    queryFn: () => api.workplaces(token),
+    queryFn: () => api.myCompanies(token),
     refetchInterval: 60_000,
   })
 }
-
-export const placeKey = (place: Pick<Workplace, 'company_id' | 'role'>) => `${place.company_id}:${place.role}`
 
 export async function login(phone: string, password: string) {
   const { access_token } = await api.login(phone, password)
   session.set({ token: access_token, chosen: false })
 }
 
-export async function switchPlace(place: Workplace) {
+export async function switchPlace(place: Company) {
   await flushBriefly()
   const current = session.get()
   if (!current) return
-  const { access_token } = await api.switchWorkplace(current.token, place.company_id, place.role)
-  lastPlace.set(placeKey(place))
+  const { access_token } = await api.switchCompany(current.token, place.company_id)
+  lastPlace.set(place.company_id)
   session.set({ token: access_token, chosen: true })
 }
 

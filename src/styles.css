@@ -195,8 +195,6 @@ label.place { min-height: 72px; border-width: 2px; cursor: pointer; }
 .place input { position: absolute; opacity: 0; }
 .place .grow { display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
 .avatar { width: 42px; height: 42px; border-radius: 12px; background: var(--blue-soft); color: var(--blue-dark); font-weight: 700; }
-.role { font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 99px; background: var(--blue-soft); color: var(--blue-dark); }
-.admin .avatar, .admin .role { background: #f3e8ff; color: #6b21a8; }
 
 .place-menu { position: relative; }
 .place-menu.open { z-index: 2; }
@@ -221,7 +219,6 @@ label.place { min-height: 72px; border-width: 2px; cursor: pointer; }
 }
 .place-list .place { border-color: transparent; }
 .place-list .place[aria-current] { background: #eff6ff; }
-.place-list .role { align-self: flex-start; }
 .place-mark { width: 20px; flex-shrink: 0; color: var(--blue); display: flex; justify-content: center; }
 .place-mark .spinner { width: 18px; height: 18px; }
 .place-list-footer { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
@@ -368,9 +365,4 @@ label.place { min-height: 72px; border-width: 2px; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
-}
-
-/* На узком экране роль и так видна в метке справа */
-@media (max-width: 360px) {
-  label.place small { display: none; }
 }

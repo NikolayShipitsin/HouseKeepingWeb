@@ -1,9 +1,6 @@
-export type Role = 'MAID' | 'ADMIN'
-
-export interface Workplace {
+export interface Company {
   company_id: string
   company_name: string
-  role: Role
 }
 
 export interface Me {

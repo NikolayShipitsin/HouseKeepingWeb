@@ -1,5 +1,5 @@
 import { request } from './client.ts'
-import type { ChecklistGroup, ChecklistItem, Me, ResultPatch, Role, SkipReason, TaskCard, TaskSummary, Workplace } from './types.ts'
+import type { ChecklistGroup, ChecklistItem, Company, Me, ResultPatch, SkipReason, TaskCard, TaskSummary } from './types.ts'
 
 interface TokenResponse {
   access_token: string
@@ -15,13 +15,13 @@ export interface RegisterInput {
 
 export const api = {
   register: (input: RegisterInput) => request<unknown>('POST', '/auth/register', { body: input }),
-  // Этот вход пускает любого пользователя, даже без отеля. Отель и роль выбираются потом через switchWorkplace
+  // Этот вход пускает любого пользователя, даже без отеля. Отель выбирается потом через switchCompany
   login: (phone: string, password: string) =>
     request<TokenResponse>('POST', '/auth/maid/login', { body: { phone, password } }),
   me: (token: string) => request<Me>('GET', '/auth/me', { token }),
-  workplaces: (token: string) => request<Workplace[]>('GET', '/auth/me/workplaces', { token }),
-  switchWorkplace: (token: string, company_id: string, role: Role) =>
-    request<TokenResponse>('POST', '/auth/switch', { token, body: { company_id, role } }),
+  myCompanies: (token: string) => request<Company[]>('GET', '/auth/maid/my-companies', { token }),
+  switchCompany: (token: string, company_id: string) =>
+    request<TokenResponse>('POST', '/auth/maid/switch-company', { token, body: { company_id } }),
 
   myTasks: (token: string) => request<TaskSummary[]>('GET', '/tasks/mobile/my?include_today_done=true', { token }),
   task: (token: string, taskId: string) => request<TaskCard>('GET', `/tasks/mobile/${taskId}`, { token }),

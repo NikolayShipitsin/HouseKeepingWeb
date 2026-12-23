@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react'
-import type { Role } from '../api/types.ts'
 
 const KEY = 'hk.session'
 
@@ -12,7 +11,6 @@ interface Stored {
 export interface Session extends Stored {
   userId: string
   companyId: string | null
-  role: Role | null
 }
 
 export function parseSession(raw: string | null): Session | null {
@@ -26,7 +24,6 @@ export function parseSession(raw: string | null): Session | null {
       chosen: stored.chosen,
       userId: claims.sub,
       companyId: claims.company_id,
-      role: claims.role,
     }
   } catch {
     return null

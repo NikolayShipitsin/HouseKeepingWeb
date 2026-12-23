@@ -1,14 +1,14 @@
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import type { Workplace } from '../api/types.ts'
+import type { Company } from '../api/types.ts'
 import { useI18n } from '../i18n/i18n.tsx'
-import { logout, placeKey, switchPlace, useActiveSession, useMe, useWorkplaces } from '../session/account.ts'
+import { logout, switchPlace, useActiveSession, useMe, useWorkplaces } from '../session/account.ts'
 import { formatPhone } from '../session/phone.ts'
 import { lastPlace } from '../session/session.ts'
 import { Alert, BackLink, Button, errorText, Icon, initials, LanguageSwitch, LoadError, Loading } from '../ui/ui.tsx'
 
-/** Место работы: ожидание привязки, если отелей нет, иначе выбор отеля и роли */
+/** Место работы: ожидание привязки, если отелей нет, иначе выбор отеля */
 export function Places() {
   const { chosen } = useActiveSession()
   const places = useWorkplaces()
@@ -24,20 +24,18 @@ export function usePlaceSwitch(onDone?: () => void) {
   const navigate = useNavigate()
   return useMutation({
     mutationFn: switchPlace,
-    onSuccess: (_, place) => {
+    onSuccess: () => {
       onDone?.()
-      // Сразу на экран роли: лишний переход через «/» мешает загрузке админки, и экран остаётся пустым
-      navigate(place.role === 'ADMIN' ? '/admin' : '/')
+      navigate('/')
     },
   })
 }
 
 /** Отель один, спрашивать не о чем */
-function AutoSwitch({ place }: { place: Workplace }) {
+function AutoSwitch({ place }: { place: Company }) {
   const { mutate, isError, error } = usePlaceSwitch()
-  const key = placeKey(place)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => mutate(place), [key, mutate])
+  useEffect(() => mutate(place), [place.company_id, mutate])
   return isError ? <LoadError error={error} retry={() => mutate(place)} /> : <Loading />
 }
 
@@ -67,18 +65,17 @@ function Waiting({ refresh, busy, failed }: { refresh: () => void; busy: boolean
   )
 }
 
-function Chooser({ places }: { places: Workplace[] }) {
+function Chooser({ places }: { places: Company[] }) {
   const { t } = useI18n()
   const navigate = useNavigate()
-  const { chosen, companyId, role } = useActiveSession()
+  const { chosen, companyId } = useActiveSession()
   const mutation = usePlaceSwitch()
 
-  const currentKey = chosen ? `${companyId}:${role}` : null
+  const currentKey = chosen ? companyId : null
   const [picked, setPicked] = useState(currentKey ?? lastPlace.get())
-  const selected = places.find((place) => placeKey(place) === picked) ?? places[0]!
-  const isAdmin = selected.role === 'ADMIN'
+  const selected = places.find((place) => place.company_id === picked) ?? places[0]!
 
-  const go = () => (placeKey(selected) === currentKey ? navigate('/') : mutation.mutate(selected))
+  const go = () => (selected.company_id === currentKey ? navigate('/') : mutation.mutate(selected))
 
   return (
     <div className="screen">
@@ -92,29 +89,21 @@ function Chooser({ places }: { places: Workplace[] }) {
           <p className="muted">{t.placesSub}</p>
         </div>
         <div className="stack small" role="radiogroup" aria-label={t.placesTitle}>
-          {places.map((place) => {
-            const key = placeKey(place)
-            const admin = place.role === 'ADMIN'
-            return (
-              <label key={key} className={`place ${admin ? 'admin' : ''}`}>
-                <input
-                  type="radio" name="place" checked={place === selected}
-                  onChange={() => setPicked(key)}
-                />
-                <span className="avatar" aria-hidden="true">{initials(place.company_name)}</span>
-                <span className="grow">
-                  <b>{place.company_name}</b>
-                  <small>{admin ? t.placeAdmin : t.placeMaid}</small>
-                </span>
-                <span className="role">{admin ? t.roleAdmin : t.roleMaid}</span>
-              </label>
-            )
-          })}
+          {places.map((place) => (
+            <label key={place.company_id} className="place">
+              <input
+                type="radio" name="place" checked={place === selected}
+                onChange={() => setPicked(place.company_id)}
+              />
+              <span className="avatar" aria-hidden="true">{initials(place.company_name)}</span>
+              <b className="grow">{place.company_name}</b>
+            </label>
+          ))}
         </div>
-        <p className="hint">{isAdmin ? t.hintAdmin : t.hintMaid}</p>
+        <p className="hint">{t.hintMaid}</p>
         {mutation.isError && <Alert>{errorText(mutation.error, t)}</Alert>}
       </main>
-      <Button onClick={go} busy={mutation.isPending}>{isAdmin ? t.goAdmin : t.goTasks}</Button>
+      <Button onClick={go} busy={mutation.isPending}>{t.goTasks}</Button>
       <button type="button" className="text-button" onClick={() => void logout()}>{t.logout}</button>
     </div>
   )
